@@ -20,7 +20,9 @@ kostku-madiun/
 ├─ kontak.html             Kontak
 ├─ pemilik.html            Landing "Untuk Pemilik Kos"
 ├─ portal-pemilik.html     Formulir pengajuan, cek status, pembayaran
-├─ assets/images/          Foto kos lokal (ganti URL ilustrasi di data/kos.js)
+├─ apps-script/            Code.gs (backend Google Sheet) + PANDUAN-APPS-SCRIPT.md
+├─ vercel.json             Header keamanan (CSP, HSTS, COOP, dll.)
+├─ assets/images/          Foto kos lokal (nomor 1 = cover)
 └─ src/
    ├─ css/
    │  ├─ base.css           Design token, reset, tipografi, grid
@@ -40,7 +42,7 @@ kostku-madiun/
 - JS: nama fungsi/variabel dalam bahasa Indonesia sesuai domain (`filterKos`, `statusKamar`); fungsi di `lib/` bersifat murni (tanpa DOM) agar mudah diuji.
 
 ## Alur data (sesuai arsitektur)
-1. `data/kos.js` memuat 6 listing.
+1. `data/kos.js` memuat 6 listing bawaan. `data/kos-dinamis.js` menambahkan kos berstatus **aktif** dari Google Sheet (Apps Script, `?aksi=daftar`); data dari server dibersihkan dulu. Lihat `apps-script/PANDUAN-APPS-SCRIPT.md`.
 2. `kos.js` (halaman) membaca filter dari URL: `kos.html?q=melati&min=500000&max=1000000&f=wifi,ac&tipe=Putri`.
 3. `lib/filter.js` menyaring (kata kunci, harga, lokasi, fasilitas dengan logika AND, ketersediaan) → dirender sebagai `renderKosCard`.
 4. `detail.js` mencari kos berdasarkan `?id=`.
@@ -48,6 +50,6 @@ kostku-madiun/
 
 ## Yang perlu diganti sebelum rilis
 - `src/js/config.js`: nomor WhatsApp, email, **rekening bank** (sekarang contoh).
-- `src/js/data/kos.js`: foto (kini URL ilustrasi), nomor WhatsApp tiap pemilik (opsional, `whatsapp`), data listing asli.
+- `src/js/data/kos.js`: harga, fasilitas, jumlah kamar, dan alamat 6 kos bawaan masih **data contoh** (`contoh: true`); foto cover Abimanyu 2, Cendana, dan Sirsat 01 adalah foto contoh.
 - `tentang.html`: angka statistik (150+, 98%, 2.400+) dan testimoni masih contoh.
-- Portal pemilik menyimpan pengajuan di `localStorage` browser (demo). Untuk produksi, ganti isi `lib/pengajuan.js` dengan backend/layanan (mis. Supabase) — antarmuka fungsinya tidak perlu berubah.
+- Portal pemilik mengirim pengajuan ke Google Apps Script (`apiUrl` di `config.js`); pasang `apps-script/Code.gs` sesuai panduan agar pengajuan masuk ke Sheet dan kos berstatus `aktif` tampil otomatis di Cari Kos.
