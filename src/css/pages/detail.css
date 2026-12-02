@@ -91,3 +91,4 @@
   .jarak, .ulasan, .centang { grid-template-columns: 1fr; }
   .detail__title { font-size: 32px; line-height: 40px; }
 }
+.peta + .btn { margin-top: 12px; }

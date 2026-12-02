@@ -68,16 +68,6 @@
     </section>
   </main>
   <footer class="footer" id="site-footer"></footer>
-  <script type="module">
-    import { mountLayout } from './src/js/components/layout.js';
-    import { SITE } from './src/js/config.js';
-    import { linkAdmin } from './src/js/lib/whatsapp.js';
-    mountLayout('kontak');
-    const isi = { jam: SITE.jamOperasional, wa: SITE.whatsappTampil, email: SITE.email };
-    document.querySelectorAll('[data-isi]').forEach((el) => (el.textContent = isi[el.dataset.isi]));
-    document.getElementById('wa-utama').href = linkAdmin('Halo Admin KostKu Madiun, saya ingin bertanya seputar rekomendasi dan ketersediaan kamar kos.');
-    document.getElementById('link-ig').href = SITE.instagram;
-    document.getElementById('link-tt').href = SITE.tiktok;
-  </script>
+  <script type="module" src="src/js/pages/kontak.js"></script>
 </body>
 </html>

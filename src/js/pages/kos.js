@@ -2,16 +2,16 @@
 import { mountLayout } from '../components/layout.js';
 import { renderDaftarKos } from '../components/kos-card.js';
 import { renderKostyBubble } from '../components/kosty.js';
-import { skeletonCards, emptyState } from '../components/states.js';
+import { emptyState } from '../components/states.js';
 import { KOS_LIST, FASILITAS, cariKosById } from '../data/kos.js';
+import { muatKosDinamis } from '../data/kos-dinamis.js';
 import { TIPE, RENTANG_HARGA, FILTER_LOKASI, FILTER_FASILITAS, FILTER_AWAL, filterKos, urutkanKos, filterDariURL, filterKeURL } from '../lib/filter.js';
 import { linkAdmin } from '../lib/whatsapp.js';
-import { $, $$ } from '../lib/dom.js';
+import { $, $$, pasangGambarCadangan } from '../lib/dom.js';
 
 const PER_HALAMAN = 6;
 let filter = filterDariURL(location.search);
 let halaman = 1;
-let mode = 'normal'; // normal | skeleton | kosong (simulasi state)
 
 const hasilEl = $('#hasil');
 
@@ -58,27 +58,11 @@ function render() {
   halaman = Math.min(halaman, totalHalaman);
   const tampil = hasil.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN);
 
-  $('#jumlah').textContent = mode === 'kosong' ? 0 : hasil.length;
-  if (mode === 'skeleton') hasilEl.innerHTML = skeletonCards(2);
-  else if (mode === 'kosong' || tampil.length === 0) hasilEl.innerHTML = emptyState();
-  else hasilEl.innerHTML = renderDaftarKos(tampil);
+  $('#jumlah').textContent = hasil.length;
+  hasilEl.innerHTML = tampil.length === 0 ? emptyState() : renderDaftarKos(tampil);
+  pasangGambarCadangan(hasilEl);
 
-  hasilEl.querySelectorAll('img').forEach((gambar) => {
-    gambar.addEventListener('error', () => gambar.remove(), { once: true });
-  });
-
-  renderPager(mode === 'normal' ? totalHalaman : 1);
-}
-  const hasil = urutkanKos(filterKos(KOS_LIST, filter), filter.urut);
-  const totalHalaman = Math.max(1, Math.ceil(hasil.length / PER_HALAMAN));
-  halaman = Math.min(halaman, totalHalaman);
-  const tampil = hasil.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN);
-
-  $('#jumlah').textContent = mode === 'kosong' ? 0 : hasil.length;
-  if (mode === 'skeleton') hasilEl.innerHTML = skeletonCards(2);
-  else if (mode === 'kosong' || tampil.length === 0) hasilEl.innerHTML = emptyState();
-  else hasilEl.innerHTML = renderDaftarKos(tampil);
-  renderPager(mode === 'normal' ? totalHalaman : 1);
+  renderPager(totalHalaman);
 }
 
 function terapkan({ resetHalaman = true } = {}) {
@@ -117,17 +101,7 @@ function pasangEvent() {
   // tombol "Reset" (sidebar & state kosong)
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-aksi="reset"]')) return;
-    mode = 'normal';
-    $$('#simulasi .tabs__btn').forEach((b) => b.classList.toggle('is-active', b.dataset.state === 'normal'));
     ubahFilter({ ...FILTER_AWAL });
-  });
-
-  $('#simulasi').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-state]');
-    if (!b) return;
-    mode = b.dataset.state;
-    $$('#simulasi .tabs__btn').forEach((x) => x.classList.toggle('is-active', x === b));
-    render();
   });
 
   $('#pager').addEventListener('click', (e) => {
@@ -157,3 +131,5 @@ sinkronkanKontrol();
 pasangEvent();
 $('#wa-bantuan').href = linkAdmin('Halo Admin KostKu Madiun, saya ingin konsultasi bantuan mencari kos');
 render();
+// Kos yang disetujui admin lewat spreadsheet ikut tampil setelah data dari server tiba
+muatKosDinamis().then((n) => { if (n) render(); });

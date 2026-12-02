@@ -17,6 +17,7 @@ export const FILTER_LOKASI = [
   { id: 'uns', label: 'Dekat UNS Kampus Madiun/Caruban' },
   { id: 'kartoharjo', label: 'Pusat Kota / Kartoharjo' },
   { id: 'taman', label: 'Kecamatan Taman' },
+  { id: 'manguharjo', label: 'Kecamatan Manguharjo' },
 ];
 
 /** ID fasilitas yang ditampilkan sebagai filter (harus ada di FASILITAS). */

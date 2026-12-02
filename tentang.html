@@ -115,11 +115,6 @@
     </section>
   </main>
   <footer class="footer" id="site-footer"></footer>
-  <script type="module">
-    import { mountLayout } from './src/js/components/layout.js';
-    import { linkAdmin } from './src/js/lib/whatsapp.js';
-    mountLayout('tentang');
-    document.getElementById('wa-cta').href = linkAdmin('Halo Admin KostKu Madiun, saya ingin berkonsultasi mengenai pendaftaran kos saya');
-  </script>
+  <script type="module" src="src/js/pages/tentang.js"></script>
 </body>
 </html>

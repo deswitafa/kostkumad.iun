@@ -3,14 +3,18 @@ import { mountLayout } from '../components/layout.js';
 import { renderKosCard } from '../components/kos-card.js';
 import { stateBox } from '../components/states.js';
 import { KOS_LIST, FASILITAS, cariKosById, detailKos, statusKamar, labelFasilitas } from '../data/kos.js';
+import { muatKosDinamis } from '../data/kos-dinamis.js';
 import { rupiah } from '../lib/format.js';
 import { buatLinkWA, pesanTanyaKos } from '../lib/whatsapp.js';
+import { SITE } from '../config.js';
 import { baca, simpan } from '../lib/storage.js';
-import { $, $$, escapeHtml } from '../lib/dom.js';
+import { $, $$, escapeHtml, pasangGambarCadangan } from '../lib/dom.js';
 
 const root = $('#detail-root');
 const id = new URLSearchParams(location.search).get('id');
-const kos = cariKosById(id);
+let kos = cariKosById(id);
+// Kos baru dari spreadsheet belum ada di data bawaan: ambil dari server dulu
+if (!kos) { await muatKosDinamis(); kos = cariKosById(id); }
 
 /** Opsi durasi per skema sewa. `diskon` dalam persen. */
 const DURASI = {
@@ -28,12 +32,12 @@ const tplGaleri = (k, status) => {
   return `
   <section aria-label="Galeri foto">
     <div class="gallery">
-      <div class="gallery__main">${img(utama, `Kamar ${k.nama}`)}
+      <div class="gallery__main">${img(utama, `Tampak depan ${k.nama}`)}
         <div class="gallery__badges"><span class="tag tag--${k.tipe.toLowerCase()}">${k.tipe}</span><span class="tag tag--${status.kode}">${status.label}</span></div>
       </div>
       <div class="gallery__side">
-        <div class="gallery__item">${img(kedua, 'Area belajar')}</div>
-        <div class="gallery__item">${img(ketiga, 'Kamar mandi')}
+        <div class="gallery__item">${img(kedua, `Foto 2 ${k.nama}`)}</div>
+        <div class="gallery__item">${img(ketiga, `Foto 3 ${k.nama}`)}
           <button class="gallery__more" type="button" id="btn-galeri"><span class="icon">grid_view</span>Lihat Semua Foto (${k.foto.length})<small>Kamar, dapur &amp; parkiran</small></button>
         </div>
       </div>
@@ -68,10 +72,11 @@ const tplFasilitas = (k, d) => `
     ${d.fasilitasLain.length ? `<ul class="centang">${d.fasilitasLain.map((t) => `<li><span class="icon">check_circle</span>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
   </div>`;
 
-const tplDeskripsi = (d) => `
+const tplDeskripsi = (k, d) => `
   <div class="panel">
     <h2>Deskripsi &amp; Tata Tertib</h2>
     ${d.deskripsi.map((p) => `<p class="lead">${escapeHtml(p)}</p>`).join('')}
+    ${k.contoh ? '<p class="text-muted"><span class="icon">info</span> Harga, fasilitas, dan jumlah kamar pada halaman ini masih data contoh untuk demo. Tanyakan informasi terbaru langsung ke pemilik.</p>' : ''}
     <div class="aturan"><h3><span class="icon">gavel</span>Tata Tertib demi Kenyamanan Bersama</h3>
       <ul>${d.tataTertib.map((t) => `<li><strong>${escapeHtml(t.judul)}:</strong> ${escapeHtml(t.isi)}</li>`).join('')}</ul></div>
   </div>`;
@@ -81,7 +86,8 @@ const tplLokasi = (k, d) => `
     <h2>Jarak Strategis &amp; Lokasi</h2>
     ${d.jarak.length ? `<div class="jarak">${d.jarak.map((j) => `<div class="jarak__item"><span class="icon">${j.icon}</span><div><strong>${j.nilai}</strong><small>${escapeHtml(j.label)}</small></div></div>`).join('')}</div>` : ''}
     <iframe class="peta" title="Peta lokasi ${escapeHtml(k.nama)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-      src="https://www.google.com/maps?q=${encodeURIComponent(k.nama + ', ' + k.alamat)}&output=embed"></iframe>
+      src="https://www.google.com/maps?q=${encodeURIComponent(k.nama + ', Madiun')}&output=embed"></iframe>
+    ${k.gmaps ? `<a class="btn btn--soft" target="_blank" rel="noopener noreferrer" href="${escapeHtml(k.gmaps)}"><span class="icon">map</span>Buka di Google Maps</a>` : ''}
   </div>`;
 
 const tplUlasan = (k, d) => !d.ulasan.length ? '' : `
@@ -185,7 +191,7 @@ function aktifkanBooking(k) {
     const tanggal = new Date($('#tanggal').value || hariIni()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
     const pesan = `${pesanTanyaKos(k, tanggal)} (Skema sewa: ${state.skema}, durasi ${state.durasi} ${DURASI[state.skema].satuan})`;
     $('#wa-pesan').textContent = pesan;
-    $('#wa-kirim').href = buatLinkWA(k.whatsapp ?? '6289524811485', pesan);
+    $('#wa-kirim').href = buatLinkWA(k.whatsapp ?? SITE.whatsappAdmin, pesan);
     modal.classList.add('is-open');
   });
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-tutup]')) modal.classList.remove('is-open'); });
@@ -218,11 +224,12 @@ if (!kos) {
     <div class="container detail">
       ${tplGaleri(kos, status)}
       <div class="detail__layout">
-        <div class="detail__main">${tplInfo(kos, d)}${tplFasilitas(kos, d)}${tplDeskripsi(d)}${tplLokasi(kos, d)}${tplUlasan(kos, d)}</div>
+        <div class="detail__main">${tplInfo(kos, d)}${tplFasilitas(kos, d)}${tplDeskripsi(kos, d)}${tplLokasi(kos, d)}${tplUlasan(kos, d)}</div>
         ${tplBooking(kos, d)}
       </div>
       ${tplSerupa(kos)}
     </div>
     ${tplModal(kos)}`;
+  pasangGambarCadangan(root);
   aktifkanBooking(kos);
 }

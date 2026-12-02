@@ -17,6 +17,7 @@
 .filter__reset:hover { text-decoration: underline; }
 .filter__group { margin-bottom: 24px; border: 0; padding: 0; min-width: 0; }
 .filter__group legend { margin-bottom: 10px; padding: 0; font-size: 15px; font-weight: 700; }
+.filter__group--akhir { margin: 0; }
 .filter__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .check { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; cursor: pointer; transition: background .2s; }
 .check:hover { background: var(--soft-2); }

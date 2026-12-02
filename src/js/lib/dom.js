@@ -2,6 +2,16 @@
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+/** Jika foto gagal dimuat, ganti dengan gambar cadangan (sekali saja agar tidak berulang). */
+export const GAMBAR_CADANGAN = 'assets/images/placeholder.svg';
+export function pasangGambarCadangan(root = document) {
+  root.querySelectorAll('img').forEach((gambar) => {
+    const ganti = () => { gambar.src = GAMBAR_CADANGAN; };
+    gambar.addEventListener('error', ganti, { once: true });
+    if (gambar.complete && gambar.naturalWidth === 0 && gambar.getAttribute('src') !== GAMBAR_CADANGAN) ganti();
+  });
+}
+
 const ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /** Mencegah XSS saat menyisipkan teks dari pengguna ke innerHTML. */
 export const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ESCAPE_MAP[c]);

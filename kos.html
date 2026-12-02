@@ -52,20 +52,15 @@
         <fieldset class="filter__group"><legend>Rentang Harga Sewa</legend><div id="filter-harga"></div></fieldset>
         <fieldset class="filter__group"><legend>Lokasi &amp; Kampus Madiun</legend><div id="filter-lokasi"></div></fieldset>
         <fieldset class="filter__group"><legend>Fasilitas Kamar &amp; Hunian</legend><div id="filter-fasilitas"></div></fieldset>
-        <fieldset class="filter__group" style="margin:0"><legend>Ketersediaan</legend>
+        <fieldset class="filter__group filter__group--akhir"><legend>Ketersediaan</legend>
           <label class="check"><input type="checkbox" id="filter-tersedia"><span>Hanya yang masih tersedia</span></label>
         </fieldset>
       </aside>
 
       <section aria-live="polite">
         <div class="results__bar">
-          <p class="results__count"><span class="icon">apartment</span><span>Menampilkan <span id="jumlah">6</span> kos di Madiun</span></p>
+          <p class="results__count"><span class="icon">apartment</span><span>Menampilkan <span id="jumlah">0</span> kos di Madiun</span></p>
           <div class="results__tools">
-            <div class="tabs" id="simulasi" aria-label="Simulasi state data">
-              <button class="tabs__btn is-active" data-state="normal" type="button">Data</button>
-              <button class="tabs__btn" data-state="skeleton" type="button">Shimmer</button>
-              <button class="tabs__btn" data-state="kosong" type="button">Kosong</button>
-            </div>
             <label class="sr-only" for="urut">Urutkan</label>
             <select class="select" id="urut">
               <option value="rekomendasi">Rekomendasi</option><option value="termurah">Harga Termurah</option><option value="tertinggi">Harga Tertinggi</option>
